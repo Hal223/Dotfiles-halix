@@ -1,0 +1,6 @@
+# Stow metadata
+.stow-local-ignore
+
+# OS
+.DS_Store
+Thumbs.db
