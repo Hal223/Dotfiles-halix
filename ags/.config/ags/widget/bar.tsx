@@ -8,24 +8,46 @@ import ThemeSwitcher from "./themeswitcher"
 import { VolumeButton } from "./audio"
 import { NetworkButton } from "./network"
 
-function Workspaces({ id }: { id: number }) {
+function WorkspaceButton({ wsId }: { wsId: number }) {
   const hyprland = Hyprland.get_default()
+  const btn = (
+    <button onClicked={() => hyprland.dispatch("workspace", wsId.toString())}>
+      <label label={wsId.toString()} />
+    </button>
+  ) as any
 
+  const update = () => {
+    const fw = hyprland.focusedWorkspace?.id
+    const clients = hyprland.get_clients()
+    const hasPopup = clients.some((c: any) => c.workspace?.id === wsId && c.floating)
+    const isFocused = fw === wsId
+
+    const classes = ["workspace-btn"]
+    if (isFocused) classes.push("focused")
+    // If it has a popup and isn't currently focused, show warning
+    if (hasPopup && !isFocused) classes.push("urgent")
+
+    btn.cssClasses = classes
+  }
+
+  // Update on relevant events
+  hyprland.connect("notify::focused-workspace", update)
+  hyprland.connect("client-added", update)
+  hyprland.connect("client-removed", update)
+
+  // Set initial state
+  update()
+
+  return btn
+}
+
+function Workspaces({ id }: { id: number }) {
   // Assign workspaces 1-5 to primary monitor (id 0) and 6-10 to secondary (id 1)
   const workspaces = id === 0 ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10]
 
   return (
     <box cssClasses={["workspaces"]} spacing={4}>
-      {workspaces.map(wsId => (
-        <button
-          cssClasses={bind(hyprland, "focusedWorkspace").as(fw =>
-            fw.id === wsId ? ["workspace-btn", "focused"] : ["workspace-btn"]
-          )}
-          onClicked={() => hyprland.dispatch("workspace", wsId.toString())}
-        >
-          <label label={wsId.toString()} />
-        </button>
-      ))}
+      {workspaces.map(wsId => <WorkspaceButton wsId={wsId} />)}
     </box>
   )
 }

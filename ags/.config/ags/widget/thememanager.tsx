@@ -57,7 +57,7 @@ function spawnAsync(cmd: string[]): Promise<string> {
         cmd,
         Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
       )
-      proc.communicate_utf8_async(null, null, (p, res) => {
+      proc.communicate_utf8_async(null, null, (p: any, res: any) => {
         try {
           const [, stdout, stderr] = p!.communicate_utf8_finish(res)
           if (p!.get_successful()) resolve(stdout?.trim() ?? "")
@@ -294,7 +294,7 @@ export default function ThemeManagerContent({ id, close }: { id: number, close: 
     dropTarget.connect("leave", () => {
       cell.remove_css_class("drop-target")
     })
-    dropTarget.connect("drop", (_target, value) => {
+    dropTarget.connect("drop", (_target: any, value: any) => {
       cell.remove_css_class("drop-target")
       const draggedId = typeof value === "string" ? value : (value as any).get_string?.()
       if (!draggedId || draggedId === theme.id) return true
@@ -455,7 +455,7 @@ export default function ThemeManagerContent({ id, close }: { id: number, close: 
     dialog.set_filters(filterList)
     dialog.set_default_filter(imageFilter)
 
-    dialog.open(null, null, async (_d, res) => {
+    dialog.open(null, null, async (_d: any, res: any) => {
       try {
         const file = dialog.open_finish(res)
         if (!file) return
